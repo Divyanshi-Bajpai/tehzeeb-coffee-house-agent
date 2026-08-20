@@ -583,6 +583,29 @@
     if (q) q.remove();
   }
 
+  async function callAgent(text) {
+    const res = await fetch(`${AGENT_BASE_URL}/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        appName: APP_NAME,
+        userId: userId,
+        sessionId: sessionId,
+        newMessage: { role: 'user', parts: [{ text: text }] }
+      })
+    });
+    if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+    const data = await res.json();
+
+    let reply = null;
+    if (Array.isArray(data)) {
+      const last = data.filter(e => e.content && e.content.parts && e.content.parts[0].text).pop();
+      if (last) reply = last.content.parts[0].text;
+    }
+    if (!reply) throw new Error('No valid reply in response');
+    return reply;
+  }
+
   async function sendMessage() {
     const text = inputEl.value.trim();
     if (!text) return;
@@ -591,27 +614,23 @@
     inputEl.value = '';
     showTyping();
 
+    // First attempt
     try {
-      const res = await fetch(`${AGENT_BASE_URL}/run`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          appName: APP_NAME,
-          userId: userId,
-          sessionId: sessionId,
-          newMessage: { role: 'user', parts: [{ text: text }] }
-        })
-      });
-      const data = await res.json();
+      const reply = await callAgent(text);
       hideTyping();
-
-      let reply = "Sorry, I couldn't process that right now.";
-      if (Array.isArray(data)) {
-        const last = data.filter(e => e.content && e.content.parts && e.content.parts[0].text).pop();
-        if (last) reply = last.content.parts[0].text;
-      }
       addMessage(reply, 'agent');
-    } catch (e) {
+      return;
+    } catch (firstError) {
+      // Likely a Cloud Run cold start on the very first request — wait briefly and retry once
+      await new Promise(resolve => setTimeout(resolve, 2500));
+    }
+
+    // Retry attempt (silent to the user — typing indicator just continues)
+    try {
+      const reply = await callAgent(text);
+      hideTyping();
+      addMessage(reply, 'agent');
+    } catch (secondError) {
       hideTyping();
       addMessage("Connect this page to your deployed Cloud Run URL (edit AGENT_BASE_URL in the code) to go live.", 'agent');
     }

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tehzeeb Coffee House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F2E8D5;
+    --ivory: #FBF3E3;
+    --ivory-dim: #EDE0C8;
+    --coffee-dark: #4A2E1D;
+    --coffee: #6B4226;
+    --caramel: #C9945F;
+    --caramel-light: #DDB37F;
+    --rose: #C99383;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Work Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: var(--coffee-dark);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    height: 780px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ivory);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(74,46,29,0.25), 0 0 0 1px rgba(201,148,95,0.35);
+    position: relative;
+  }
+
+  /* Chikankari-inspired embroidery texture */
+  .app::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image:
+      radial-gradient(circle at 10px 10px, transparent 3px, var(--coffee) 3px, var(--coffee) 3.6px, transparent 4px),
+      radial-gradient(circle at 30px 30px, transparent 3px, var(--coffee) 3px, var(--coffee) 3.6px, transparent 4px);
+    background-size: 40px 40px;
+    z-index: 0;
+  }
+
+  /* ---------- HEADER: Nawabi scalloped arch ---------- */
+  .header {
+    position: relative;
+    background: linear-gradient(180deg, var(--ivory) 0%, var(--cream) 100%);
+    padding: 28px 24px 22px;
+    text-align: center;
+    z-index: 2;
+    border-bottom: 1px solid rgba(107,66,38,0.25);
+  }
+
+  .arch-svg {
+    display: block;
+    margin: 0 auto 10px;
+    width: 92px;
+    height: 52px;
+  }
+
+  .brand-eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--coffee);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 27px;
+    color: var(--coffee-dark);
+    letter-spacing: 0.5px;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    color: var(--coffee);
+    margin-top: 6px;
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--coffee);
+    letter-spacing: 0.5px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--caramel);
+    box-shadow: 0 0 5px rgba(201,148,95,0.7);
+  }
+
+  /* Chikankari divider under header */
+  .divider {
+    height: 14px;
+    z-index: 2;
+    position: relative;
+    background:
+      repeating-linear-gradient(
+        135deg,
+        transparent, transparent 6px,
+        rgba(107,66,38,0.25) 6px, rgba(107,66,38,0.25) 7px
+      );
+    opacity: 0.7;
+  }
+
+  /* ---------- MESSAGES ---------- */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 1;
+    position: relative;
+    background: var(--cream);
+  }
+
+  .messages::-webkit-scrollbar { width: 5px; }
+  .messages::-webkit-scrollbar-thumb { background: rgba(201,148,95,0.4); border-radius: 3px; }
+
+  .msg-row {
+    display: flex;
+    animation: riseIn 0.35s ease;
+  }
+  .msg-row.user { justify-content: flex-end; }
+  .msg-row.agent { justify-content: flex-start; }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 12px 15px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .bubble.agent {
+    background: var(--ivory);
+    color: var(--coffee-dark);
+    border-radius: 3px 14px 14px 14px;
+    box-shadow: 0 2px 8px rgba(74,46,29,0.12);
+  }
+
+  .bubble.agent::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -3px;
+    width: 3px; height: 100%;
+    background: var(--caramel);
+  }
+
+  .bubble.user {
+    background: linear-gradient(135deg, var(--coffee), var(--coffee-dark));
+    color: var(--ivory);
+    border-radius: 14px 3px 14px 14px;
+    box-shadow: 0 2px 8px rgba(74,46,29,0.2);
+  }
+
+  .agent-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--coffee);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .typing {
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--caramel);
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  .welcome-block {
+    text-align: center;
+    padding: 10px 8px 4px;
+    color: var(--coffee);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .welcome-motif {
+    font-size: 20px;
+    color: var(--caramel);
+    margin-bottom: 8px;
+    letter-spacing: 6px;
+  }
+
+  .quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 4px 8px;
+    justify-content: center;
+  }
+  .quick-chip {
+    background: rgba(107,66,38,0.08);
+    border: 1px solid rgba(201,148,95,0.5);
+    color: var(--coffee);
+    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    font-family: 'Work Sans', sans-serif;
+  }
+  .quick-chip:hover {
+    background: rgba(201,148,95,0.2);
+    transform: translateY(-1px);
+  }
+
+  /* ---------- INPUT BAR ---------- */
+  .input-bar {
+    position: relative;
+    z-index: 2;
+    padding: 14px 16px 16px;
+    background: var(--ivory-dim);
+    border-top: 1px solid rgba(107,66,38,0.2);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .input-bar input {
+    flex: 1;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(201,148,95,0.4);
+    border-radius: 24px;
+    padding: 11px 17px;
+    color: var(--coffee-dark);
+    font-size: 14px;
+    font-family: 'Work Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-bar input::placeholder { color: rgba(74,46,29,0.4); }
+  .input-bar input:focus { border-color: var(--caramel); }
+
+  .send-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--caramel-light), var(--caramel));
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+  .send-btn:hover { transform: scale(1.06); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn svg { width: 17px; height: 17px; }
+
+  @media (max-width: 400px) {
+    .app { height: 100vh; max-height: 100vh; border-radius: 0; }
+    body { padding: 0; }
+  }
+
+  /* ---------- SPLASH SCREEN ---------- */
+  .splash {
+    position: fixed;
+    inset: 0;
+    background: #F2E8D5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  .splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-art {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+  }
+  .splash-btn {
+    margin-top: 22px;
+    background: transparent;
+    border: 1.5px solid #6B4226;
+    color: #4A2E1D;
+    font-family: 'Marcellus', serif;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    padding: 12px 32px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s;
+  }
+  .splash-btn:hover {
+    background: #6B4226;
+    color: #F6EFE1;
+  }
+
+  .app {
+    transition: opacity 0.5s ease 0.2s;
+  }
+  .app.dimmed {
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+  <svg class="splash-art" viewBox="0 0 800 1000" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Tehzeeb Coffee House visual identity</title>
+<desc>A vintage literary book-cover style illustration for Tehzeeb Coffee House, an AI coffee companion.</desc>
+<defs>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&amp;family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;display=swap');
+.title{font-family:'Playfair Display',serif;}
+.subtitle{font-family:'Cormorant Garamond',serif;font-style:italic;}
+</style>
+<pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse">
+<circle cx="1" cy="1" r="0.4" fill="#6B4226" opacity="0.06"/>
+</pattern>
+<g id="leaf">
+<ellipse cx="0" cy="0" rx="5" ry="11" fill="#C9945F" opacity="0.85"/>
+<line x1="0" y1="-9" x2="0" y2="9" stroke="#6B4226" stroke-width="0.6"/>
+</g>
+<g id="star">
+<path d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z" fill="#C9945F"/>
+</g>
+<g id="flourish">
+<path d="M0,60 Q0,20 40,5" fill="none" stroke="#6B4226" stroke-width="2"/>
+<g transform="translate(40,5) rotate(-20)">
+<ellipse rx="9" ry="4.5" fill="#C99383"/>
+</g>
+</g>
+</defs>
+<rect width="800" height="1000" fill="#F2E8D5"/>
+<rect width="800" height="1000" fill="url(#grain)"/>
+<rect x="30" y="30" width="740" height="940" fill="none" stroke="#6B4226" stroke-width="2"/>
+<rect x="38" y="38" width="724" height="924" fill="none" stroke="#C99383" stroke-width="1"/>
+<use href="#flourish" transform="translate(30,30)"/>
+<use href="#flourish" transform="translate(770,30) scale(-1,1)"/>
+<use href="#flourish" transform="translate(30,970) scale(1,-1)"/>
+<use href="#flourish" transform="translate(770,970) scale(-1,-1)"/>
+<use href="#leaf" transform="translate(150,45) rotate(15)"/>
+<use href="#leaf" transform="translate(221,45) rotate(-12)"/>
+<use href="#leaf" transform="translate(292,45) rotate(18)"/>
+<use href="#leaf" transform="translate(364,45) rotate(-15)"/>
+<use href="#leaf" transform="translate(436,45) rotate(12)"/>
+<use href="#leaf" transform="translate(508,45) rotate(-18)"/>
+<use href="#leaf" transform="translate(579,45) rotate(15)"/>
+<use href="#leaf" transform="translate(650,45) rotate(-12)"/>
+<use href="#leaf" transform="translate(150,955) rotate(-15)"/>
+<use href="#leaf" transform="translate(221,955) rotate(12)"/>
+<use href="#leaf" transform="translate(292,955) rotate(-18)"/>
+<use href="#leaf" transform="translate(364,955) rotate(15)"/>
+<use href="#leaf" transform="translate(436,955) rotate(-12)"/>
+<use href="#leaf" transform="translate(508,955) rotate(18)"/>
+<use href="#leaf" transform="translate(579,955) rotate(-15)"/>
+<use href="#leaf" transform="translate(650,955) rotate(12)"/>
+<use href="#star" transform="translate(400,45)"/>
+<use href="#star" transform="translate(400,955)"/>
+<use href="#star" transform="translate(45,500) rotate(90)"/>
+<use href="#star" transform="translate(755,500) rotate(90)"/>
+<rect x="110" y="120" width="580" height="760" rx="22" fill="#FBF3E3" stroke="#6B4226" stroke-width="1.5"/>
+<rect x="122" y="132" width="556" height="736" rx="16" fill="none" stroke="#C99383" stroke-width="1"/>
+<path d="M110,120 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0 a20.7,20.7 0 0 1 41.4,0" fill="none" stroke="#6B4226" stroke-width="1.3" opacity="0.55"/>
+<path d="M110,880 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0 a20.7,20.7 0 0 0 41.4,0" fill="none" stroke="#6B4226" stroke-width="1.3" opacity="0.55"/>
+<use href="#star" transform="translate(340,175) scale(0.8)"/>
+<use href="#star" transform="translate(460,175) scale(0.8)"/>
+<g transform="translate(400,172)">
+<path d="M-30,-10 Q-15,-20 0,-10 Q15,-20 30,-10 L30,10 Q15,0 0,10 Q-15,0 -30,10 Z" fill="none" stroke="#6B4226" stroke-width="1.5"/>
+<line x1="0" y1="-10" x2="0" y2="10" stroke="#6B4226" stroke-width="1"/>
+</g>
+<text x="400" y="248" class="title" font-size="58" font-weight="700" fill="#4A2E1D" text-anchor="middle" letter-spacing="6">TEHZEEB</text>
+<text x="400" y="305" class="title" font-size="44" font-weight="700" fill="#4A2E1D" text-anchor="middle" letter-spacing="5">COFFEE HOUSE</text>
+<text x="400" y="348" class="subtitle" font-size="24" fill="#6B4226" text-anchor="middle">Your Personal Coffee Companion</text>
+<line x1="320" y1="378" x2="380" y2="378" stroke="#C99383" stroke-width="1"/>
+<use href="#star" transform="translate(400,378) scale(0.6)"/>
+<line x1="420" y1="378" x2="480" y2="378" stroke="#C99383" stroke-width="1"/>
+<path d="M270,450 L307,450 L288,470 Z" fill="#C9945F"/>
+<path d="M307,450 L344,450 L326,470 Z" fill="#C99383"/>
+<path d="M344,450 L381,450 L362,470 Z" fill="#C9945F"/>
+<path d="M381,450 L417,450 L399,470 Z" fill="#C99383"/>
+<path d="M417,450 L454,450 L436,470 Z" fill="#C9945F"/>
+<path d="M454,450 L491,450 L472,470 Z" fill="#C99383"/>
+<path d="M491,450 L530,450 L510,470 Z" fill="#C9945F"/>
+<rect x="270" y="450" width="260" height="4" fill="#6B4226"/>
+<rect x="270" y="470" width="260" height="130" fill="#FBF3E3" stroke="#6B4226" stroke-width="1.5"/>
+<rect x="300" y="480" width="70" height="80" fill="#C9945F" opacity="0.3" stroke="#6B4226" stroke-width="1"/>
+<line x1="335" y1="480" x2="335" y2="560" stroke="#6B4226" stroke-width="0.8"/>
+<line x1="300" y1="520" x2="370" y2="520" stroke="#6B4226" stroke-width="0.8"/>
+<rect x="430" y="480" width="70" height="80" fill="#C9945F" opacity="0.3" stroke="#6B4226" stroke-width="1"/>
+<line x1="465" y1="480" x2="465" y2="560" stroke="#6B4226" stroke-width="0.8"/>
+<line x1="430" y1="520" x2="500" y2="520" stroke="#6B4226" stroke-width="0.8"/>
+<rect x="380" y="530" width="40" height="70" fill="#6B4226" opacity="0.12" stroke="#6B4226" stroke-width="1.5"/>
+<circle cx="412" cy="568" r="2" fill="#6B4226"/>
+<path d="M550,600 L575,600 L568,570 L557,570 Z" fill="#6B4226" opacity="0.18" stroke="#6B4226" stroke-width="1"/>
+<path d="M562,570 Q548,545 542,515" fill="none" stroke="#C9945F" stroke-width="1.4"/>
+<path d="M562,570 Q560,535 558,505" fill="none" stroke="#C9945F" stroke-width="1.4"/>
+<path d="M562,570 Q572,540 580,512" fill="none" stroke="#C9945F" stroke-width="1.4"/>
+<path d="M562,570 Q566,548 578,530" fill="none" stroke="#C99383" stroke-width="1.2"/>
+<path d="M562,570 Q552,548 540,532" fill="none" stroke="#C99383" stroke-width="1.2"/>
+<circle cx="205" cy="595" r="22" fill="#FBF3E3" stroke="#6B4226" stroke-width="1.5"/>
+<path d="M197,590 L213,590 L210,603 L200,603 Z" fill="#FBF3E3" stroke="#6B4226" stroke-width="1"/>
+<path d="M213,592 Q220,592 219,598 Q218,602 213,600" fill="none" stroke="#6B4226" stroke-width="0.8"/>
+<path d="M199,586 Q198,580 200,575" fill="none" stroke="#6B4226" stroke-width="0.8" opacity="0.6"/>
+<path d="M205,586 Q204,579 206,574" fill="none" stroke="#6B4226" stroke-width="0.8" opacity="0.6"/>
+<path d="M211,586 Q210,580 212,575" fill="none" stroke="#6B4226" stroke-width="0.8" opacity="0.6"/>
+<rect x="170" y="580" width="9" height="24" rx="3" fill="none" stroke="#6B4226" stroke-width="1.2"/>
+<rect x="231" y="580" width="9" height="24" rx="3" fill="none" stroke="#6B4226" stroke-width="1.2"/>
+<line x1="175" y1="618" x2="625" y2="618" stroke="#6B4226" stroke-width="1"/>
+<line x1="190" y1="618" x2="190" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="230" y1="618" x2="230" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="270" y1="618" x2="270" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="310" y1="618" x2="310" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="350" y1="618" x2="350" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="390" y1="618" x2="390" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="430" y1="618" x2="430" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="470" y1="618" x2="470" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="510" y1="618" x2="510" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="550" y1="618" x2="550" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="590" y1="618" x2="590" y2="623" stroke="#6B4226" stroke-width="0.8" opacity="0.5"/>
+<line x1="340" y1="700" x2="400" y2="700" stroke="#C99383" stroke-width="1"/>
+<use href="#star" transform="translate(420,700) scale(0.6)"/>
+<line x1="440" y1="700" x2="460" y2="700" stroke="#C99383" stroke-width="1"/>
+<use href="#star" transform="translate(400,740) scale(0.9)"/>
+</svg>
+  <button class="splash-btn" onclick="dismissSplash()">STEP INSIDE</button>
+</div>
+
+<div class="app dimmed" id="appRoot">
+  <div class="header">
+    <svg class="arch-svg" viewBox="0 0 92 52" fill="none">
+      <path d="M4 50 Q4 8 46 6 Q88 8 88 50" stroke="#C9945F" stroke-width="2" fill="none"/>
+      <path d="M14 50 Q14 18 46 16 Q78 18 78 50" stroke="#C9945F" stroke-width="1.2" fill="none" opacity="0.6"/>
+      <circle cx="46" cy="14" r="2.4" fill="#C9945F"/>
+      <circle cx="46" cy="6" r="2" fill="#E0B65A"/>
+    </svg>
+    <div class="brand-eyebrow">Est. in the Heart of Lucknow</div>
+    <div class="brand-name">Tehzeeb Coffee House</div>
+    <div class="brand-sub">Where every cup carries a little adaab</div>
+    <div class="status-row">
+      <span class="status-dot"></span>
+      <span id="status-text">Menu &amp; Hours Assistant · Online</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="messages" id="messages">
+    <div class="welcome-block">
+      <div class="welcome-motif">✦ ✦ ✦</div>
+      Ask about our menu, opening hours, or let us suggest<br>something perfect for today's weather.
+    </div>
+    <div class="quick-replies" id="quickReplies">
+      <div class="quick-chip" onclick="sendQuick('What\'s on the menu?')">What's on the menu?</div>
+      <div class="quick-chip" onclick="sendQuick('When are you open on Sunday?')">Sunday hours?</div>
+      <div class="quick-chip" onclick="sendQuick('It\'s really hot today, what do you suggest?')">Hot day pick</div>
+    </div>
+  </div>
+
+  <div class="input-bar">
+    <input type="text" id="userInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="send-btn" onclick="sendMessage()" aria-label="Send message">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 11L21 3L13 21L11 13L3 11Z" fill="#4A2E1D"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // ====== CONFIG — update this after you deploy to Cloud Run ======
+  const AGENT_BASE_URL = "https://coffeeshopproject-531525094937.asia-south1.run.app"; // <-- paste your Cloud Run URL here
+  const APP_NAME = "coffee_agent";
+  // ==================================================================
+
+  const userId = "u_" + Math.random().toString(36).slice(2, 8);
+  const sessionId = "s_" + Math.random().toString(36).slice(2, 8);
+  let sessionReady = false;
+
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('userInput');
+  const statusText = document.getElementById('status-text');
+
+  async function initSession() {
+    try {
+      await fetch(`${AGENT_BASE_URL}/apps/${APP_NAME}/users/${userId}/sessions/${sessionId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      sessionReady = true;
+      statusText.textContent = "Menu & Hours Assistant · Online";
+    } catch (e) {
+      statusText.textContent = "Connect your Cloud Run URL to go live";
+    }
+  }
+  initSession();
+
+  function addMessage(text, sender) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${sender}`;
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${sender}`;
+    if (sender === 'agent') {
+      const label = document.createElement('div');
+      label.className = 'agent-label';
+      label.textContent = 'Tehzeeb Assistant';
+      bubble.appendChild(label);
+    }
+    const textNode = document.createElement('div');
+    textNode.textContent = text;
+    bubble.appendChild(textNode);
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function showTyping() {
+    const row = document.createElement('div');
+    row.className = 'msg-row agent';
+    row.id = 'typingRow';
+    row.innerHTML = `<div class="bubble agent"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function hideTyping() {
+    const t = document.getElementById('typingRow');
+    if (t) t.remove();
+  }
+
+  function clearQuickReplies() {
+    const q = document.getElementById('quickReplies');
+    if (q) q.remove();
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    clearQuickReplies();
+    addMessage(text, 'user');
+    inputEl.value = '';
+    showTyping();
+
+    try {
+      const res = await fetch(`${AGENT_BASE_URL}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appName: APP_NAME,
+          userId: userId,
+          sessionId: sessionId,
+          newMessage: { role: 'user', parts: [{ text: text }] }
+        })
+      });
+      const data = await res.json();
+      hideTyping();
+
+      let reply = "Sorry, I couldn't process that right now.";
+      if (Array.isArray(data)) {
+        const last = data.filter(e => e.content && e.content.parts && e.content.parts[0].text).pop();
+        if (last) reply = last.content.parts[0].text;
+      }
+      addMessage(reply, 'agent');
+    } catch (e) {
+      hideTyping();
+      addMessage("Connect this page to your deployed Cloud Run URL (edit AGENT_BASE_URL in the code) to go live.", 'agent');
+    }
+  }
+
+  function sendQuick(text) {
+    inputEl.value = text;
+    sendMessage();
+  }
+
+  function dismissSplash() {
+    document.getElementById('splash').classList.add('hide');
+    document.getElementById('appRoot').classList.remove('dimmed');
+    inputEl.focus();
+  }
+</script>
+
+</body>
+</html>
